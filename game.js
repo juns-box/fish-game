@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  const appEl = document.getElementById('app');
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
@@ -16,6 +17,8 @@
   const soundOnIcon = document.getElementById('soundOnIcon');
   const soundOffIcon = document.getElementById('soundOffIcon');
   const pauseBtn = document.getElementById('pauseBtn');
+  const rotateBtn = document.getElementById('rotateBtn');
+  const rotateLabel = document.getElementById('rotateLabel');
   const statusBar = document.getElementById('statusBar');
   const shieldPill = document.getElementById('shieldPill');
   const speedPill = document.getElementById('speedPill');
@@ -76,6 +79,7 @@
     height: window.innerHeight,
     dpr: Math.min(window.devicePixelRatio || 1, 2),
     scale: 1,
+    orientationPreference: null, // follow device until user chooses an orientation
     time: 0,
     score: 0,
     bestScore: parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0,
@@ -170,6 +174,55 @@
     soundOffIcon.classList.toggle('hidden', !sound.muted);
   }
 
+  function isCssRotated() {
+    const nativeLandscape = window.innerWidth > window.innerHeight;
+    if (state.orientationPreference === 'landscape' && !nativeLandscape) return 1;
+    if (state.orientationPreference === 'portrait' && nativeLandscape) return -1;
+    return 0;
+  }
+
+  function isLandscapeActive() {
+    return state.orientationPreference === 'landscape' ||
+      (state.orientationPreference === null && window.innerWidth > window.innerHeight);
+  }
+
+  function updateRotateUI() {
+    const cssRotated = isCssRotated();
+    const landscape = isLandscapeActive();
+    appEl.classList.toggle('rotated-landscape', cssRotated === 1);
+    appEl.classList.toggle('rotated-portrait', cssRotated === -1);
+
+    const label = landscape ? '竖屏' : '横屏';
+    const ariaLabel = landscape ? '切换竖屏' : '切换横屏';
+
+    if (rotateBtn) {
+      rotateBtn.classList.toggle('active', landscape);
+      rotateBtn.classList.toggle('above-boost', state.mode === 'playing');
+      rotateBtn.setAttribute('aria-pressed', String(landscape));
+      rotateBtn.setAttribute('aria-label', ariaLabel);
+      rotateBtn.setAttribute('title', ariaLabel);
+      const toLand = rotateBtn.querySelector('.rotate-to-landscape-icon');
+      const toPort = rotateBtn.querySelector('.rotate-to-portrait-icon');
+      if (toLand) toLand.classList.toggle('hidden', landscape);
+      if (toPort) toPort.classList.toggle('hidden', !landscape);
+    }
+
+    if (rotateLabel) {
+      rotateLabel.textContent = label;
+    }
+  }
+
+  function toggleLandscape() {
+    sound.ensureContext();
+    sound.playClick();
+    // CSS rotation also works when Android browsers and WebViews deny orientation lock.
+    state.orientationPreference = isLandscapeActive() ? 'portrait' : 'landscape';
+    resize();
+    if (state.mode === 'playing') {
+      showToast(state.orientationPreference === 'landscape' ? '已切换横屏模式' : '已恢复竖屏模式', 1.4);
+    }
+  }
+
   function updateBestUI() {
     hudBestValueEl.textContent = String(state.bestScore);
     startBestValueEl.textContent = String(state.bestScore);
@@ -249,8 +302,17 @@
   }
 
   function resize() {
-    state.width = window.innerWidth;
-    state.height = window.innerHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    updateRotateUI();
+
+    if (isCssRotated()) {
+      state.width = vh;
+      state.height = vw;
+    } else {
+      state.width = vw;
+      state.height = vh;
+    }
     state.dpr = Math.min(window.devicePixelRatio || 1, 2);
     // Keep fish comfortable on portrait mobile and desktop
     state.scale = clamp(Math.min(state.width / 460, state.height / 760), 0.78, 1.15);
@@ -329,6 +391,7 @@
       hud.setAttribute('aria-hidden', 'false');
       statusBar.classList.remove('hidden');
       boostBtn.classList.remove('hidden');
+      updateRotateUI();
       updateHUD();
       showToast('吃小躲大，开始进化！', 1.6);
     } else {
@@ -343,6 +406,7 @@
       hud.setAttribute('aria-hidden', 'true');
       statusBar.classList.add('hidden');
       boostBtn.classList.add('hidden');
+      updateRotateUI();
     }
   }
 
@@ -600,6 +664,7 @@
     gameOverTitle.textContent = isRecord ? '新的深海传说！' : '被大鱼吃掉了';
 
     gameOverOverlay.classList.remove('hidden');
+    updateRotateUI();
     updateBestUI();
   }
 
@@ -1610,8 +1675,20 @@
   // Event bindings
   function setPointerTarget(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    input.targetX = clientX - rect.left;
-    input.targetY = clientY - rect.top;
+    if (isCssRotated() === 1) {
+      const nx = (clientY - rect.top) / (rect.height || 1);
+      const ny = (rect.right - clientX) / (rect.width || 1);
+      input.targetX = clamp(nx, 0, 1) * state.width;
+      input.targetY = clamp(ny, 0, 1) * state.height;
+    } else if (isCssRotated() === -1) {
+      const nx = (rect.bottom - clientY) / (rect.height || 1);
+      const ny = (clientX - rect.left) / (rect.width || 1);
+      input.targetX = clamp(nx, 0, 1) * state.width;
+      input.targetY = clamp(ny, 0, 1) * state.height;
+    } else {
+      input.targetX = clientX - rect.left;
+      input.targetY = clientY - rect.top;
+    }
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -1687,10 +1764,12 @@
     if (state.mode === 'playing') {
       state.mode = 'paused';
       pauseOverlay.classList.remove('hidden');
+      updateRotateUI();
       sound.playClick();
     } else if (state.mode === 'paused') {
       state.mode = 'playing';
       pauseOverlay.classList.add('hidden');
+      updateRotateUI();
       state.lastFrame = performance.now();
       sound.playClick();
     }
@@ -1732,7 +1811,10 @@
     updateMuteIcon();
   });
 
+  rotateBtn.addEventListener('click', () => toggleLandscape());
+
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 80));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.mode === 'playing') {
       togglePause();

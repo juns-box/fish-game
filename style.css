@@ -45,6 +45,38 @@ body {
   overflow: hidden;
 }
 
+#app.rotated-landscape {
+  position: fixed;
+  top: 0;
+  left: 100%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  height: 100dvw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  --safe-top: env(safe-area-inset-right, 0px);
+  --safe-right: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: env(safe-area-inset-left, 0px);
+  --safe-left: env(safe-area-inset-top, 0px);
+}
+
+#app.rotated-portrait {
+  position: fixed;
+  top: 100%;
+  left: 0;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  height: 100dvw;
+  transform: rotate(-90deg);
+  transform-origin: top left;
+  --safe-top: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-right, 0px);
+  --safe-left: env(safe-area-inset-bottom, 0px);
+}
+
 #gameCanvas {
   display: block;
   width: 100%;
@@ -201,6 +233,57 @@ body {
   background: rgba(14, 165, 183, 0.45);
 }
 
+.icon-btn.active {
+  border-color: rgba(125, 211, 252, 0.85);
+  background: rgba(14, 165, 183, 0.5);
+  color: #e0f7ff;
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.28), 0 4px 12px rgba(0, 15, 34, 0.3);
+}
+
+.floating-rotate-btn {
+  position: absolute;
+  bottom: calc(18px + var(--safe-bottom));
+  right: calc(18px + var(--safe-right));
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(3, 29, 52, 0.62);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  z-index: 25;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 15, 34, 0.3);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, bottom 0.18s ease;
+}
+
+.floating-rotate-btn.above-boost {
+  bottom: calc(114px + var(--safe-bottom));
+  right: calc(18px + var(--safe-right));
+  height: 44px;
+  padding: 0 11px;
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+.floating-rotate-btn:active {
+  transform: scale(0.94);
+  background: rgba(14, 165, 183, 0.52);
+}
+
+.floating-rotate-btn.active {
+  border-color: rgba(125, 211, 252, 0.85);
+  background: rgba(14, 165, 183, 0.5);
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.28), 0 4px 14px rgba(0, 15, 34, 0.32);
+}
+
 /* Status bar */
 .status-bar {
   position: absolute;
@@ -350,6 +433,7 @@ body {
   justify-content: center;
   padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
   background: radial-gradient(circle at 50% 35%, rgba(6, 78, 118, 0.18), rgba(2, 23, 44, 0.48));
+  overflow-y: auto;
   z-index: 20;
   animation: fadeIn 0.22s ease-out;
 }
@@ -606,6 +690,246 @@ body {
   .boost-btn {
     width: 76px;
     height: 76px;
+  }
+  .floating-rotate-btn.above-boost {
+    bottom: calc(108px + var(--safe-bottom));
+  }
+}
+
+/* Compact landscape layout for native landscape phones and CSS-rotated portrait phones */
+#app.rotated-landscape .best-pill {
+  display: inline-flex;
+}
+
+#app.rotated-landscape .growth-card {
+  width: 150px;
+}
+
+#app.rotated-landscape .hud {
+  padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+}
+
+#app.rotated-landscape .toast-banner {
+  top: calc(16px + var(--safe-top));
+  padding: 7px 18px;
+  font-size: 14px;
+}
+
+#app.rotated-landscape .boost-btn {
+  width: 72px;
+  height: 72px;
+  right: calc(18px + var(--safe-right));
+  bottom: calc(16px + var(--safe-bottom));
+}
+
+#app.rotated-landscape .floating-rotate-btn.above-boost {
+  bottom: calc(98px + var(--safe-bottom));
+  right: calc(18px + var(--safe-right));
+}
+
+#app.rotated-landscape .overlay {
+  padding: calc(12px + var(--safe-top)) calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left));
+}
+
+#app.rotated-landscape .start-card {
+  width: min(100%, 560px);
+  padding: 18px 24px 16px;
+  border-radius: 22px;
+}
+
+#app.rotated-landscape .badge-chip {
+  margin-bottom: 6px;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+#app.rotated-landscape .game-title {
+  font-size: 32px;
+}
+
+#app.rotated-landscape .game-subtitle {
+  margin: 6px auto 12px;
+  max-width: none;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#app.rotated-landscape .hint-grid {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#app.rotated-landscape .hint-item {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+
+#app.rotated-landscape .hint-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+#app.rotated-landscape .best-banner {
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+#app.rotated-landscape .primary-btn {
+  height: 46px;
+  font-size: 16px;
+}
+
+#app.rotated-landscape .secondary-btn {
+  height: 40px;
+  font-size: 14px;
+}
+
+#app.rotated-landscape .ghost-btn {
+  height: 34px;
+  font-size: 13px;
+}
+
+#app.rotated-landscape .start-footer {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+#app.rotated-landscape .compact-card {
+  width: min(100%, 440px);
+  padding: 18px 22px 16px;
+  border-radius: 22px;
+}
+
+#app.rotated-landscape .overlay-title {
+  font-size: 24px;
+}
+
+#app.rotated-landscape .stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#app.rotated-landscape .stat-box {
+  padding: 9px 6px;
+  border-radius: 14px;
+}
+
+#app.rotated-landscape .stat-box strong {
+  font-size: 17px;
+}
+
+#app.rotated-landscape .btn-stack {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .hud {
+    padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+  }
+  .toast-banner {
+    top: calc(16px + var(--safe-top));
+    padding: 7px 18px;
+    font-size: 14px;
+  }
+  .boost-btn {
+    width: 72px;
+    height: 72px;
+    right: calc(18px + var(--safe-right));
+    bottom: calc(16px + var(--safe-bottom));
+  }
+  .floating-rotate-btn.above-boost {
+    bottom: calc(98px + var(--safe-bottom));
+    right: calc(18px + var(--safe-right));
+  }
+  .overlay {
+    padding: calc(12px + var(--safe-top)) calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left));
+  }
+  .start-card {
+    width: min(100%, 560px);
+    padding: 18px 24px 16px;
+    border-radius: 22px;
+  }
+  .badge-chip {
+    margin-bottom: 6px;
+    padding: 4px 12px;
+    font-size: 11px;
+  }
+  .game-title {
+    font-size: 32px;
+  }
+  .game-subtitle {
+    margin: 6px auto 12px;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .hint-grid {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hint-item {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .hint-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+  .best-banner {
+    margin-bottom: 10px;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+  .primary-btn {
+    height: 46px;
+    font-size: 16px;
+  }
+  .secondary-btn {
+    height: 40px;
+    font-size: 14px;
+  }
+  .ghost-btn {
+    height: 34px;
+    font-size: 13px;
+  }
+  .start-footer {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .compact-card {
+    width: min(100%, 440px);
+    padding: 18px 22px 16px;
+    border-radius: 22px;
+  }
+  .overlay-title {
+    font-size: 24px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    padding: 9px 6px;
+    border-radius: 14px;
+  }
+  .stat-box strong {
+    font-size: 17px;
+  }
+  .btn-stack {
+    gap: 8px;
+    margin-top: 12px;
   }
 }
 
