@@ -21,3 +21,6 @@
 - 存档（珍珠、皮肤、图鉴、地图进度、排行榜、难度、静音）在浏览器 localStorage。
 
 
+
+## 其他游戏
+- [水果消消乐](https://juns-box.github.io/fruit-match3/)：水果三消游戏。
