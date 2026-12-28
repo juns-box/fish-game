@@ -1,205 +1,167 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#043353" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>大鱼吃小鱼 - 深海进化冒险</title>
-  <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#043353" />
+<title>大鱼吃小鱼 - 世界海域大冒险</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="app">
-    <canvas id="gameCanvas"></canvas>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
 
-    <!-- HUD (shown during gameplay) -->
-    <header id="hud" class="hud hidden" aria-hidden="true">
-      <div class="hud-left">
-        <div class="score-row">
-          <div class="pill score-pill">
-            <span class="label">得分</span>
-            <strong id="scoreValue">0</strong>
-          </div>
-          <div id="comboBadge" class="combo-badge hidden">x2 连击</div>
-        </div>
-        <div class="growth-card">
-          <div class="growth-meta">
-            <span id="stageName">小鱼苗</span>
-            <span id="sizeLabel">Lv.1</span>
-          </div>
-          <div class="progress-track">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hud-right">
-        <div class="pill best-pill">
-          <span class="label">最高</span>
-          <strong id="hudBestValue">0</strong>
-        </div>
-        <button id="muteBtn" class="icon-btn" type="button" aria-label="切换音效" title="音效">
-          <svg id="soundOnIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-        <button id="pauseBtn" class="icon-btn" type="button" aria-label="暂停游戏" title="暂停">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
-            <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Status Pills (Shield / Haste) -->
-    <div id="statusBar" class="status-bar hidden">
-      <div id="shieldPill" class="status-pill shield hidden">
-        <span class="dot"></span>护盾生效
-      </div>
-      <div id="speedPill" class="status-pill speed hidden">
-        <span class="dot"></span>疾流加速
-      </div>
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-row"><div class="pill"><span class="label">得分</span><strong id="scoreValue">0</strong></div>
+      <div id="comboBadge" class="combo-badge hidden">x2 连击</div></div>
+      <div class="pill stage-pill"><span id="stageName">小鱼苗</span><span id="sizeLabel" class="lv">Lv.1</span><span class="progress-track"><span id="progressFill" class="progress-fill"></span></span></div>
     </div>
-
-    <!-- Evolution Toast -->
-    <div id="toastBanner" class="toast-banner hidden">
-      <span id="toastText">进化成功！</span>
+    <div class="hud-right">
+      <div class="pill"><span class="label">最高</span><strong id="hudBestValue">0</strong></div>
+      <button id="muteBtn" class="icon-btn" type="button" aria-label="切换音效">🔊</button>
+      <button id="pauseBtn" class="icon-btn" type="button" aria-label="暂停">⏸</button>
     </div>
+  </header>
 
-    <!-- Mobile / Touch Boost Button -->
-    <button id="boostBtn" class="boost-btn hidden" type="button" aria-label="长按冲刺">
-      <svg class="boost-ring" viewBox="0 0 88 88">
-        <circle class="ring-bg" cx="44" cy="44" r="39"></circle>
-        <circle id="boostRingFill" class="ring-fill" cx="44" cy="44" r="39"></circle>
-      </svg>
-      <span class="boost-label">冲刺</span>
-    </button>
-
-    <!-- Bottom-right Landscape Toggle (always visible; shifts above boost button while playing) -->
-    <button id="rotateBtn" class="floating-rotate-btn" type="button" aria-label="切换横屏" aria-pressed="false" title="切换横屏">
-      <svg class="rotate-to-landscape-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="8" width="14" height="10" rx="2"></rect>
-        <path d="M17 5h2a2 2 0 0 1 2 2v2"></path>
-        <path d="M17 5l2-2"></path>
-        <path d="M17 5l2 2"></path>
-      </svg>
-      <svg class="rotate-to-portrait-icon hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="7" y="4" width="10" height="16" rx="2"></rect>
-        <path d="M4 11V9a2 2 0 0 1 2-2h1"></path>
-        <path d="M4 11l-2-2"></path>
-        <path d="M4 11l2-2"></path>
-      </svg>
-      <span id="rotateLabel">横屏</span>
-    </button>
-
-    <!-- Start / Homepage Overlay -->
-    <section id="startOverlay" class="overlay">
-      <div class="glass-card start-card">
-        <div class="badge-chip">深海吞噬进化</div>
-        <h1 class="game-title">大鱼吃小鱼</h1>
-        <p class="game-subtitle">吃掉比你小的鱼不断进化，灵活冲刺躲开大鲨鱼，称霸整片珊瑚海域。</p>
-
-        <div class="hint-grid">
-          <div class="hint-item">
-            <div class="hint-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-              </svg>
-            </div>
-            <span>拖动游动</span>
-          </div>
-          <div class="hint-item">
-            <div class="hint-icon prey" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6.5 12c2.5-4.5 7-6 11.5-4-1 2.5-1 5.5 0 8-4.5 2-9 .5-11.5-4z"></path>
-                <path d="M6.5 12 3 9v6l3.5-3z"></path>
-                <circle cx="14.5" cy="11" r="1" fill="currentColor"></circle>
-              </svg>
-            </div>
-            <span>吃小躲大</span>
-          </div>
-          <div class="hint-item">
-            <div class="hint-icon boost" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </div>
-            <span>冲刺脱险</span>
-          </div>
-        </div>
-
-        <div id="startBestRow" class="best-banner hidden">
-          <span>历史最高分</span>
-          <strong id="startBestValue">0</strong>
-        </div>
-
-        <button id="startBtn" class="primary-btn" type="button">
-          <span>开始游戏</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <polygon points="7 4 20 12 7 20 7 4"></polygon>
-          </svg>
-        </button>
-
-        <div class="start-footer">支持触屏拖动 · 键盘方向键/WASD + 空格冲刺</div>
-      </div>
-    </section>
-
-    <!-- Pause Overlay -->
-    <section id="pauseOverlay" class="overlay hidden">
-      <div class="glass-card compact-card">
-        <h2 class="overlay-title">已暂停</h2>
-        <p class="overlay-desc">海浪静止，随时继续冒险</p>
-        <div class="btn-stack">
-          <button id="resumeBtn" class="primary-btn" type="button">继续游戏</button>
-          <button id="restartFromPauseBtn" class="secondary-btn" type="button">重新开始</button>
-          <button id="homeFromPauseBtn" class="ghost-btn" type="button">返回首页</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Game Over Overlay -->
-    <section id="gameOverOverlay" class="overlay hidden">
-      <div class="glass-card compact-card">
-        <div id="newRecordBadge" class="record-badge hidden">刷新最高纪录！</div>
-        <h2 id="gameOverTitle" class="overlay-title">被大鱼吃掉了</h2>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <span class="stat-label">本局得分</span>
-            <strong id="finalScore">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">最高纪录</span>
-            <strong id="finalBest">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">吞噬数量</span>
-            <strong id="finalEaten">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">进化体型</span>
-            <strong id="finalStage">小鱼苗</strong>
-          </div>
-        </div>
-        <div class="btn-stack">
-          <button id="retryBtn" class="primary-btn" type="button">再来一局</button>
-          <button id="homeFromOverBtn" class="ghost-btn" type="button">返回首页</button>
-        </div>
-      </div>
-    </section>
+  <div id="regionPill" class="region-pill hidden">🇨🇳 中国 · 南海珊瑚海</div>
+  <div id="timerPill" class="timer-pill hidden">⏱ 60</div>
+  <div id="statusBar" class="status-bar hidden">
+    <span id="shieldPill" class="status-pill hidden">🛡 护盾</span>
+    <span id="speedPill" class="status-pill hidden">💨 疾流</span>
   </div>
 
-  <script src="audio.js"></script>
-  <script src="game.js"></script>
+  <div id="bossBar" class="boss-bar hidden">
+    <div class="boss-name">👑 鲨鱼王 <span class="boss-tip">冲刺撞它，或引它撞墙</span></div>
+    <div class="boss-track"><div id="bossFill" class="boss-fill"></div></div>
+  </div>
+
+  <div id="banner" class="banner hidden"><span id="bannerText"></span></div>
+  <div id="evolveFlash" class="evolve-flash hidden"><div id="evolveText">进化！</div></div>
+
+  <button id="boostBtn" class="boost-btn hidden" type="button">冲刺</button>
+  <button id="landscapeBtn" class="landscape-btn hidden" type="button">⟳ 横屏</button>
+
+  <section id="menuOverlay" class="overlay">
+    <div class="panel menu-panel">
+      <div class="kicker">世界海域大冒险</div>
+      <h1 class="title">大鱼吃小鱼</h1>
+      <p class="subtitle">吃小鱼进化变种，游遍世界六大海域，最后在深渊挑战鲨鱼王！</p>
+      <button id="fryBtn" class="fry-entry" type="button">
+        <canvas id="fryEntryCanvas" width="132" height="80"></canvas>
+        <span class="fry-entry-text"><span class="mode-name" id="fryEntryName">选鱼苗 · 橙子鱼苗</span>
+        <span class="mode-desc" id="fryEntryDesc">每局都用它开局，点开换一只</span></span>
+        <span class="fry-entry-arrow">›</span>
+      </button>
+      <button id="campaignBtn" class="mode-btn primary" type="button">
+        <span class="mode-name">🗺 闯关 · 世界地图</span>
+        <span class="mode-desc" id="campaignDesc">选一片海，从小鱼苗吃起，进化到最高级虎鲸通关</span>
+      </button>
+      <div class="mode-grid">
+        <button class="mode-btn" data-mode="endless" type="button"><span class="mode-name">♾ 无尽</span><span class="mode-desc">活得越久分越高</span></button>
+        <button class="mode-btn" data-mode="timed" type="button"><span class="mode-name">⏱ 限时60秒</span><span class="mode-desc">一分钟狂吃</span></button>
+        <button class="mode-btn" data-mode="daily" type="button"><span class="mode-name">📅 每日挑战</span><span class="mode-desc">今日固定海况</span></button>
+        <button class="mode-btn" data-mode="zen" type="button"><span class="mode-name">🧘 禅模式</span><span class="mode-desc">没有天敌，慢慢游</span></button>
+      </div>
+      <div class="menu-row">
+        <span class="pearl-count">🦪 珍珠 <strong id="pearlValue">0</strong></span>
+        <div class="diff-switch" id="diffSwitch">
+          <button data-diff="easy" type="button">简单</button><button data-diff="normal" type="button">普通</button><button data-diff="hard" type="button">困难</button>
+        </div>
+      </div>
+      <div class="menu-links">
+        <button id="shopBtn" type="button">👕 皮肤</button>
+        <button id="dexBtn" type="button">📖 图鉴成就</button>
+        <button id="rankBtn" type="button">🏆 排行榜</button>
+      </div>
+      <p class="hint">拖动游动 · 按住冲刺按钮加速 · 电脑 WASD/方向键 + 空格</p>
+    </div>
+  </section>
+
+  <section id="mapOverlay" class="overlay hidden">
+    <div class="panel map-panel">
+      <div class="kicker">闯关模式</div>
+      <h2 class="panel-title">🗺 世界海域地图</h2>
+      <p class="subtitle small">选一片已解锁的海出发，每片海都从小鱼苗吃起，进化到最高级虎鲸才通关，解锁下一片海。</p>
+      <div id="worldMap" class="world-map">
+        <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path id="routePath" d="" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.1" stroke-dasharray="2.4 2" stroke-linecap="round"/>
+        </svg>
+        <div id="mapNodes"></div>
+      </div>
+      <button id="continueBtn" class="mode-btn primary" type="button"><span class="mode-name">▶ 进入南海珊瑚海（小鱼苗出发）</span></button>
+      <button class="text-btn" data-close="mapOverlay" type="button">返回</button>
+    </div>
+  </section>
+
+  <section id="fryOverlay" class="overlay hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">🐟 选鱼苗</h2>
+      <p class="subtitle small">19 种幼体鱼苗任选，每局都用选中的开局；选「随机」则每局换一只。进化路线不变。</p>
+      <div id="fryGrid" class="fry-grid"></div>
+      <button class="text-btn" data-close="fryOverlay" type="button">返回</button>
+    </div>
+  </section>
+
+  <section id="shopOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title">👕 皮肤衣柜</h2>
+      <p class="subtitle small">珍珠 <strong id="shopPearls">0</strong> · 吃珍珠道具、开宝箱、通关都能得珍珠</p>
+      <div id="skinGrid" class="skin-grid"></div>
+      <button class="text-btn" data-close="shopOverlay" type="button">返回</button>
+    </div>
+  </section>
+
+  <section id="dexOverlay" class="overlay hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">📖 鱼类图鉴</h2>
+      <div id="dexGrid" class="dex-grid"></div>
+      <h3 class="panel-subtitle">🏅 成就</h3>
+      <div id="achList" class="ach-list"></div>
+      <button class="text-btn" data-close="dexOverlay" type="button">返回</button>
+    </div>
+  </section>
+
+  <section id="rankOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title">🏆 无尽模式排行榜</h2>
+      <div id="rankList" class="rank-list"></div>
+      <button class="text-btn" data-close="rankOverlay" type="button">返回</button>
+    </div>
+  </section>
+
+  <section id="talentOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title" id="talentTitle">✨ 进化！选一个天赋</h2>
+      <div id="talentCards" class="talent-cards"></div>
+    </div>
+  </section>
+
+  <section id="pauseOverlay" class="overlay hidden">
+    <div class="panel small-panel">
+      <h2 class="panel-title">⏸ 已暂停</h2>
+      <button id="resumeBtn" class="mode-btn primary" type="button"><span class="mode-name">继续游</span></button>
+      <button id="restartBtn" class="mode-btn" type="button"><span class="mode-name">重新开始</span></button>
+      <button id="quitBtn" class="mode-btn" type="button"><span class="mode-name">回主菜单</span></button>
+    </div>
+  </section>
+
+  <section id="overOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title" id="overTitle">游戏结束</h2>
+      <p class="subtitle" id="overDesc"></p>
+      <div id="overStats" class="over-stats"></div>
+      <img id="scoreCardImg" class="score-card hidden" alt="战绩图，长按可保存" />
+      <div class="over-actions">
+        <button id="againBtn" class="mode-btn primary" type="button"><span class="mode-name">再来一局</span></button>
+        <button id="cardBtn" class="mode-btn" type="button"><span class="mode-name">🖼 生成战绩图</span></button>
+        <button id="overMenuBtn" class="mode-btn" type="button"><span class="mode-name">回主菜单</span></button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="audio.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
