@@ -20,6 +20,4 @@
 - `index.html` / `style.css` / `game.js` / `audio.js`：完整项目，直接打开 index.html 即可玩。
 - 存档（珍珠、皮肤、图鉴、地图进度、排行榜、难度、静音）在浏览器 localStorage。
 
-## 其他游戏
 
-- [水果消消乐](https://juns-box.github.io/fish-game/fruit-match3/)：水果三消游戏。
