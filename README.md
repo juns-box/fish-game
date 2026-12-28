@@ -2,7 +2,7 @@
 
 纯 HTML/CSS/JS Canvas H5 小游戏，无框架、无外部素材，音效与音乐均为 WebAudio 合成。
 
-**[点击开始游戏](https://juns-box.github.io/fish-game/)**
+**[点击开始游戏](https://juns-box.github.io/fish-game/fish-homepage-backup/)**
 
 ## 玩法
 
