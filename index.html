@@ -1,167 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#043353" />
-<title>大鱼吃小鱼 - 世界海域大冒险</title>
-<link rel="icon" href="data:," />
-<link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9ff">
+  <meta name="description" content="游戏小乐园：大鱼吃小鱼与水果消消乐">
+  <title>游戏小乐园 · 轻松玩一会儿</title>
+  <style>
+    :root {
+      --ink: #202741;
+      --muted: #68718c;
+      --line: rgba(48, 62, 104, .1);
+      --paper: #ffffff;
+      --soft: #f7f9ff;
+      --purple: #7567f4;
+      --purple-dark: #5146d8;
+      --aqua: #35c9c2;
+      --yellow: #ffca54;
+      --pink: #ff8094;
+      --shadow: 0 18px 48px rgba(62, 69, 123, .11);
+      --radius-lg: 30px;
+      --radius-md: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--soft); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(255, 220, 124, .22), transparent 24rem),
+        radial-gradient(circle at 92% 20%, rgba(118, 103, 244, .13), transparent 25rem),
+        var(--soft);
+      font-family: ui-rounded, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    header { padding: 30px 0 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: .03em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px;
+      color: #fff; font-size: 23px; background: linear-gradient(145deg, var(--purple), #a590ff);
+      box-shadow: 0 10px 22px rgba(117, 103, 244, .25); transform: rotate(-7deg);
+    }
+    .brand span:last-child { font-size: 17px; }
+    .mini-note { color: var(--muted); font-size: 13px; font-weight: 650; }
+
+    .hero { position: relative; padding: clamp(30px, 6vw, 72px) 0 clamp(30px, 5vw, 58px); max-width: 760px; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--purple-dark); font-size: 13px; font-weight: 800; letter-spacing: .1em; }
+    .eyebrow::before { content: "✦"; font-size: 17px; }
+    h1 { max-width: 650px; margin: 14px 0 18px; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spacing: -.06em; }
+    h1 em { color: var(--purple); font-style: normal; }
+    .intro { max-width: 570px; margin: 0; color: var(--muted); font-size: clamp(16px, 2vw, 19px); line-height: 1.75; }
+    .hero-sparkles { position: absolute; top: 32px; right: 2%; color: var(--yellow); font-size: 27px; line-height: 2.1; transform: rotate(9deg); user-select: none; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 0 0 20px; }
+    .section-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.03em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .game-card {
+      position: relative; display: flex; min-width: 0; flex-direction: column; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.95); border-radius: var(--radius-lg); background: var(--paper);
+      box-shadow: var(--shadow); transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .game-card:hover { transform: translateY(-5px); box-shadow: 0 27px 65px rgba(62, 69, 123, .18); }
+    .game-card:focus-within { outline: 3px solid rgba(117, 103, 244, .3); outline-offset: 4px; }
+    .art { position: relative; height: 240px; overflow: hidden; isolation: isolate; }
+    .art::after { content: ""; position: absolute; inset: auto -5% -35% -5%; height: 48%; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.13); transform: rotate(-3deg); z-index: -1; }
+    .ocean-art { background: linear-gradient(160deg, #5ce0d4 0%, #2999d8 58%, #2455a8 100%); }
+    .fruit-art { background: linear-gradient(150deg, #ffd76a, #ff9b87 55%, #dd6ec4); }
+    .art-label { position: absolute; top: 18px; left: 19px; padding: 7px 11px; border-radius: 99px; color: #fff; background: rgba(25, 33, 82, .2); font-size: 12px; font-weight: 800; letter-spacing: .08em; backdrop-filter: blur(8px); }
+    .art-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(78px, 12vw, 130px); filter: drop-shadow(0 12px 10px rgba(23, 46, 95, .18)); }
+    .ocean-art .art-emoji { transform: translateY(8px); }
+    .float { position: absolute; color: rgba(255,255,255,.65); font-size: 24px; animation: bob 3s ease-in-out infinite; }
+    .float.one { left: 13%; bottom: 24%; } .float.two { right: 16%; top: 30%; animation-delay: .8s; font-size: 16px; }
+    .fruit-art .float.one { left: 12%; bottom: 22%; } .fruit-art .float.two { right: 13%; top: 26%; }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+    .card-body { display: flex; flex: 1; flex-direction: column; padding: 24px 24px 22px; }
+    .card-body h3 { margin: 0 0 8px; font-size: 25px; letter-spacing: -.04em; }
+    .card-body p { min-height: 50px; margin: 0 0 22px; color: var(--muted); line-height: 1.65; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 23px; }
+    .tag { padding: 6px 10px; border-radius: 9px; color: #53607e; background: #f1f3fa; font-size: 12px; font-weight: 700; }
+    .enter { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: auto; padding: 13px 15px 13px 18px; border-radius: 15px; color: #fff; font-size: 15px; font-weight: 800; transition: filter .2s ease, transform .2s ease; }
+    .enter:hover { filter: brightness(1.06); }
+    .enter:active { transform: scale(.985); }
+    .ocean-card .enter { background: linear-gradient(100deg, #258dcf, #36bfc0); }
+    .fruit-card .enter { background: linear-gradient(100deg, #ed7a70, #d663b5); }
+    .arrow { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 19px; }
+
+    .future { display: flex; align-items: center; gap: 15px; margin: 30px 0 72px; padding: 18px 20px; border: 1px dashed rgba(117, 103, 244, .28); border-radius: 18px; background: rgba(255,255,255,.45); color: var(--muted); }
+    .future-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 13px; color: var(--purple); background: #eeecff; font-size: 21px; }
+    .future strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 14px; }
+    .future small { font-size: 12px; }
+    footer { padding: 0 0 28px; color: #9aa1b7; text-align: center; font-size: 12px; }
+
+    @media (max-width: 680px) {
+      .page { width: min(100% - 28px, 520px); }
+      header { padding-top: 20px; }
+      .mini-note { display: none; }
+      .hero { padding-top: 38px; }
+      .hero-sparkles { right: 0; top: 25px; font-size: 21px; }
+      .games { grid-template-columns: 1fr; gap: 18px; }
+      .art { height: 205px; }
+      .card-body { padding: 21px 20px 19px; }
+      .card-body p { min-height: 0; }
+      .future { margin: 22px 0 52px; }
+    }
+    @media (max-width: 360px) {
+      .page { width: calc(100% - 24px); }
+      h1 { font-size: 40px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 5px; }
+      .art { height: 190px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="gameCanvas"></canvas>
+  <div class="page">
+    <header>
+      <a class="brand" href="./" aria-label="游戏小乐园首页"><span class="brand-mark">✦</span><span>游戏小乐园</span></a>
+      <span class="mini-note">今天也要玩得开心 ✨</span>
+    </header>
 
-  <header id="hud" class="hud hidden">
-    <div class="hud-left">
-      <div class="hud-row"><div class="pill"><span class="label">得分</span><strong id="scoreValue">0</strong></div>
-      <div id="comboBadge" class="combo-badge hidden">x2 连击</div></div>
-      <div class="pill stage-pill"><span id="stageName">小鱼苗</span><span id="sizeLabel" class="lv">Lv.1</span><span class="progress-track"><span id="progressFill" class="progress-fill"></span></span></div>
-    </div>
-    <div class="hud-right">
-      <div class="pill"><span class="label">最高</span><strong id="hudBestValue">0</strong></div>
-      <button id="muteBtn" class="icon-btn" type="button" aria-label="切换音效">🔊</button>
-      <button id="pauseBtn" class="icon-btn" type="button" aria-label="暂停">⏸</button>
-    </div>
-  </header>
+    <main>
+      <section class="hero" aria-labelledby="welcome-title">
+        <div class="hero-sparkles" aria-hidden="true">✦<br>·</div>
+        <div class="eyebrow">WELCOME TO PLAYGROUND</div>
+        <h1 id="welcome-title">选一个游戏，<br><em>马上开始</em>吧！</h1>
+        <p class="intro">这里有两份轻松的小快乐：去海底冒险，或来一场水果派对。点一下进入游戏，马上开启快乐时光。</p>
+      </section>
 
-  <div id="regionPill" class="region-pill hidden">🇨🇳 中国 · 南海珊瑚海</div>
-  <div id="timerPill" class="timer-pill hidden">⏱ 60</div>
-  <div id="statusBar" class="status-bar hidden">
-    <span id="shieldPill" class="status-pill hidden">🛡 护盾</span>
-    <span id="speedPill" class="status-pill hidden">💨 疾流</span>
-  </div>
-
-  <div id="bossBar" class="boss-bar hidden">
-    <div class="boss-name">👑 鲨鱼王 <span class="boss-tip">冲刺撞它，或引它撞墙</span></div>
-    <div class="boss-track"><div id="bossFill" class="boss-fill"></div></div>
-  </div>
-
-  <div id="banner" class="banner hidden"><span id="bannerText"></span></div>
-  <div id="evolveFlash" class="evolve-flash hidden"><div id="evolveText">进化！</div></div>
-
-  <button id="boostBtn" class="boost-btn hidden" type="button">冲刺</button>
-  <button id="landscapeBtn" class="landscape-btn hidden" type="button">⟳ 横屏</button>
-
-  <section id="menuOverlay" class="overlay">
-    <div class="panel menu-panel">
-      <div class="kicker">世界海域大冒险</div>
-      <h1 class="title">大鱼吃小鱼</h1>
-      <p class="subtitle">吃小鱼进化变种，游遍世界六大海域，最后在深渊挑战鲨鱼王！</p>
-      <button id="fryBtn" class="fry-entry" type="button">
-        <canvas id="fryEntryCanvas" width="132" height="80"></canvas>
-        <span class="fry-entry-text"><span class="mode-name" id="fryEntryName">选鱼苗 · 橙子鱼苗</span>
-        <span class="mode-desc" id="fryEntryDesc">每局都用它开局，点开换一只</span></span>
-        <span class="fry-entry-arrow">›</span>
-      </button>
-      <button id="campaignBtn" class="mode-btn primary" type="button">
-        <span class="mode-name">🗺 闯关 · 世界地图</span>
-        <span class="mode-desc" id="campaignDesc">选一片海，从小鱼苗吃起，进化到最高级虎鲸通关</span>
-      </button>
-      <div class="mode-grid">
-        <button class="mode-btn" data-mode="endless" type="button"><span class="mode-name">♾ 无尽</span><span class="mode-desc">活得越久分越高</span></button>
-        <button class="mode-btn" data-mode="timed" type="button"><span class="mode-name">⏱ 限时60秒</span><span class="mode-desc">一分钟狂吃</span></button>
-        <button class="mode-btn" data-mode="daily" type="button"><span class="mode-name">📅 每日挑战</span><span class="mode-desc">今日固定海况</span></button>
-        <button class="mode-btn" data-mode="zen" type="button"><span class="mode-name">🧘 禅模式</span><span class="mode-desc">没有天敌，慢慢游</span></button>
-      </div>
-      <div class="menu-row">
-        <span class="pearl-count">🦪 珍珠 <strong id="pearlValue">0</strong></span>
-        <div class="diff-switch" id="diffSwitch">
-          <button data-diff="easy" type="button">简单</button><button data-diff="normal" type="button">普通</button><button data-diff="hard" type="button">困难</button>
+      <section aria-labelledby="games-title">
+        <div class="section-heading">
+          <h2 id="games-title">精选小游戏</h2>
+          <p>挑一个喜欢的游戏开始吧</p>
         </div>
-      </div>
-      <div class="menu-links">
-        <button id="shopBtn" type="button">👕 皮肤</button>
-        <button id="dexBtn" type="button">📖 图鉴成就</button>
-        <button id="rankBtn" type="button">🏆 排行榜</button>
-      </div>
-      <p class="hint">拖动游动 · 按住冲刺按钮加速 · 电脑 WASD/方向键 + 空格</p>
-    </div>
-  </section>
+        <div class="games">
+          <!-- 添加新游戏时，复制一整个 game-card 并修改名称、介绍和链接即可。 -->
+          <article class="game-card ocean-card">
+            <div class="art ocean-art" aria-hidden="true">
+              <span class="art-label">OCEAN ADVENTURE</span><span class="art-emoji">🐋</span><span class="float one">○</span><span class="float two">✦</span>
+            </div>
+            <div class="card-body">
+              <h3>大鱼吃小鱼</h3>
+              <p>潜入蓝色海洋，吞噬比你小的鱼类，一路进化成为海底霸主！</p>
+              <div class="tags"><span class="tag">海洋冒险</span><span class="tag">吞噬进化</span></div>
+              <a class="enter" href="https://juns-box.github.io/fish-game/fish-homepage-backup/" aria-label="进入大鱼吃小鱼游戏">进入游戏 <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
 
-  <section id="mapOverlay" class="overlay hidden">
-    <div class="panel map-panel">
-      <div class="kicker">闯关模式</div>
-      <h2 class="panel-title">🗺 世界海域地图</h2>
-      <p class="subtitle small">选一片已解锁的海出发，每片海都从小鱼苗吃起，进化到最高级虎鲸才通关，解锁下一片海。</p>
-      <div id="worldMap" class="world-map">
-        <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path id="routePath" d="" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.1" stroke-dasharray="2.4 2" stroke-linecap="round"/>
-        </svg>
-        <div id="mapNodes"></div>
-      </div>
-      <button id="continueBtn" class="mode-btn primary" type="button"><span class="mode-name">▶ 进入南海珊瑚海（小鱼苗出发）</span></button>
-      <button class="text-btn" data-close="mapOverlay" type="button">返回</button>
-    </div>
-  </section>
+          <article class="game-card fruit-card">
+            <div class="art fruit-art" aria-hidden="true">
+              <span class="art-label">FRUIT PARTY</span><span class="art-emoji">🍉</span><span class="float one">✦</span><span class="float two">✦</span>
+            </div>
+            <div class="card-body">
+              <h3>水果消消乐</h3>
+              <p>交换水果完成三消，挑战不同关卡，解锁缤纷特效与趣味道具！</p>
+              <div class="tags"><span class="tag">休闲三消</span><span class="tag">多玩法</span><span class="tag">特效道具</span></div>
+              <a class="enter" href="https://juns-box.github.io/fruit-match/" aria-label="进入水果消消乐游戏">进入游戏 <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
 
-  <section id="fryOverlay" class="overlay hidden">
-    <div class="panel wide">
-      <h2 class="panel-title">🐟 选鱼苗</h2>
-      <p class="subtitle small">19 种幼体鱼苗任选，每局都用选中的开局；选「随机」则每局换一只。进化路线不变。</p>
-      <div id="fryGrid" class="fry-grid"></div>
-      <button class="text-btn" data-close="fryOverlay" type="button">返回</button>
-    </div>
-  </section>
-
-  <section id="shopOverlay" class="overlay hidden">
-    <div class="panel">
-      <h2 class="panel-title">👕 皮肤衣柜</h2>
-      <p class="subtitle small">珍珠 <strong id="shopPearls">0</strong> · 吃珍珠道具、开宝箱、通关都能得珍珠</p>
-      <div id="skinGrid" class="skin-grid"></div>
-      <button class="text-btn" data-close="shopOverlay" type="button">返回</button>
-    </div>
-  </section>
-
-  <section id="dexOverlay" class="overlay hidden">
-    <div class="panel wide">
-      <h2 class="panel-title">📖 鱼类图鉴</h2>
-      <div id="dexGrid" class="dex-grid"></div>
-      <h3 class="panel-subtitle">🏅 成就</h3>
-      <div id="achList" class="ach-list"></div>
-      <button class="text-btn" data-close="dexOverlay" type="button">返回</button>
-    </div>
-  </section>
-
-  <section id="rankOverlay" class="overlay hidden">
-    <div class="panel">
-      <h2 class="panel-title">🏆 无尽模式排行榜</h2>
-      <div id="rankList" class="rank-list"></div>
-      <button class="text-btn" data-close="rankOverlay" type="button">返回</button>
-    </div>
-  </section>
-
-  <section id="talentOverlay" class="overlay hidden">
-    <div class="panel">
-      <h2 class="panel-title" id="talentTitle">✨ 进化！选一个天赋</h2>
-      <div id="talentCards" class="talent-cards"></div>
-    </div>
-  </section>
-
-  <section id="pauseOverlay" class="overlay hidden">
-    <div class="panel small-panel">
-      <h2 class="panel-title">⏸ 已暂停</h2>
-      <button id="resumeBtn" class="mode-btn primary" type="button"><span class="mode-name">继续游</span></button>
-      <button id="restartBtn" class="mode-btn" type="button"><span class="mode-name">重新开始</span></button>
-      <button id="quitBtn" class="mode-btn" type="button"><span class="mode-name">回主菜单</span></button>
-    </div>
-  </section>
-
-  <section id="overOverlay" class="overlay hidden">
-    <div class="panel">
-      <h2 class="panel-title" id="overTitle">游戏结束</h2>
-      <p class="subtitle" id="overDesc"></p>
-      <div id="overStats" class="over-stats"></div>
-      <img id="scoreCardImg" class="score-card hidden" alt="战绩图，长按可保存" />
-      <div class="over-actions">
-        <button id="againBtn" class="mode-btn primary" type="button"><span class="mode-name">再来一局</span></button>
-        <button id="cardBtn" class="mode-btn" type="button"><span class="mode-name">🖼 生成战绩图</span></button>
-        <button id="overMenuBtn" class="mode-btn" type="button"><span class="mode-name">回主菜单</span></button>
-      </div>
-    </div>
-  </section>
-</div>
-<script src="audio.js"></script>
-<script src="game.js"></script>
+      <aside class="future" aria-label="游戏扩展提示"><span class="future-icon" aria-hidden="true">＋</span><div><strong>更多游戏，正在路上</strong><small>这里会继续收集新的快乐，敬请期待。</small></div></aside>
+    </main>
+    <footer>愿每一次点击，都刚好遇见好心情。</footer>
+  </div>
 </body>
 </html>
